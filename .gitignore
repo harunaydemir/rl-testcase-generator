@@ -1,0 +1,14 @@
+# Sanal ortam ve önbellekler
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Test / kapsama çıktıları
+htmlcov/
+.coverage
+# coverage.xml SonarCloud için gerekirse kaldırın
+
+# IDE
+.vscode/
+.idea/
