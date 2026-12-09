@@ -115,8 +115,10 @@ def test_mock_generator_with_invalid_and_function_free_code():
 def test_mock_mutation_and_batch_are_deterministic():
     a = MockMutationEvaluator().evaluate("x = 1\n", "t")
     assert a == MockMutationEvaluator().evaluate("x = 1\n", "t")
-    assert MockBatchRunner().run("HumanEval") == MockBatchRunner().run("HumanEval")
-    assert MockBatchRunner().run("HumanEval").sample_count == 100
+    first = MockBatchRunner().run("HumanEval")
+    second = MockBatchRunner().run("HumanEval")
+    assert first.to_dict() == second.to_dict()
+    assert first.sample_count == 100
 
 
 def test_mutation_schema_rejects_inconsistent_counts():
