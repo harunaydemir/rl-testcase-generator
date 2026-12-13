@@ -12,8 +12,9 @@ from core.config_manager import ConfigManager  # noqa: E402
 from services.graph_service import GraphService  # noqa: E402
 from services.interfaces import BatchBackend, MutationBackend, TestGeneratorBackend  # noqa: E402
 from services.metrics_service import MetricsService  # noqa: E402
-from services.mock_adapter import (MockBatchRunner, MockMutationEvaluator,  # noqa: E402
-                                   MockTestGenerator)
+from services.batch_service import BatchRunner  # noqa: E402
+from services.mock_adapter import MockTestGenerator  # noqa: E402
+from services.mutation_service import MutationEvaluator  # noqa: E402
 from ui import components as ui  # noqa: E402
 
 
@@ -21,10 +22,11 @@ from ui import components as ui  # noqa: E402
 def build_backends() -> tuple[TestGeneratorBackend, MutationBackend, BatchBackend]:
     """Arka uçları tek yerden üretir.
 
-    Arkadaşların modülleri hazır olunca yalnızca bu satırları değiştirin:
-        return RLTestGenerator(), MutationEvaluator(), BatchRunner()
+    US5 (MutationEvaluator) ve US6 (BatchRunner) gerçektir. US3 hazır olunca:
+        generator = RLTestGenerator()
+        return generator, MutationEvaluator(), BatchRunner(generator)
     """
-    return MockTestGenerator(), MockMutationEvaluator(), MockBatchRunner()
+    return MockTestGenerator(), MutationEvaluator(), BatchRunner()
 
 
 def pick_source(config: ConfigManager, label: str, key: str) -> str:
@@ -46,7 +48,7 @@ def main() -> None:
     with st.sidebar:
         st.header("Ayarlar")
         algorithm = st.selectbox("RL algoritması", config.algorithms, index=3)
-        st.caption("Mock veri kullanılıyorsa sonuçlar gerçek değildir.")
+        st.caption("Test üretimi (US3) şimdilik mock; cover rate gerçek değildir. US5 ve US6 gerçektir.")
 
     tab_graph, tab_metrics, tab_rl, tab_batch = st.tabs(
         ["📈 Graph (US1)", "📏 Metrikler (US2)", "🎯 Cover Rate & Test (US3-5)", "🗂️ Toplu Test (US6)"])
