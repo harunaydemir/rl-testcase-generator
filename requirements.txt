@@ -9,6 +9,9 @@ matplotlib>=3.8
 # --- Test / kalite ---
 pytest>=8.0
 pytest-cov>=5.0
-# --- Veri setleri (US6) ---
-django
-sympy
+# --- US3: RL ---
+gymnasium>=0.29
+stable-baselines3>=2.3
+# --- TestGenEval / TestGenEvalLite kodlarının import edilebilmesi için ---
+django>=4.2
+sympy>=1.12
