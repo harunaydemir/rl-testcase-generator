@@ -164,7 +164,7 @@ def split_tests(test_code: str) -> List[str]:
 class MutationEvaluator(MutationBackend):
     """US5 gerçek uygulaması."""
 
-    def __init__(self, timeout_s: float = 3.0, max_mutants: int = 50) -> None:
+    def __init__(self, timeout_s: float = 3.0, max_mutants: int = 20) -> None:
         self.timeout_s = timeout_s
         self.max_mutants = max_mutants
 
