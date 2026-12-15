@@ -12,6 +12,7 @@ import urllib.request
 from pathlib import Path
 
 LIMIT = 30
+MAX_PAGES = 100  # indirilen içerik ne derse desin döngü en fazla bu kadar sayfa döner
 URL = ("https://datasets-server.huggingface.co/rows?dataset=kjain14%2F{}"
        "&config=default&split=test&offset={}&length=20")
 
@@ -42,11 +43,13 @@ def entry_point(code):
 
 def build(dataset, out_name, used):
     rows, offset, total = [], 0, 1
-    while len(rows) < LIMIT and offset < total:
+    for _ in range(MAX_PAGES):
+        if len(rows) >= LIMIT or offset >= total:
+            break
         page = fetch(dataset, offset)
         if page is None:
             break
-        total = page["num_rows_total"]
+        total = int(page["num_rows_total"])
         for item in page["rows"]:
             row = item["row"]
             code, task_id = row.get("code_src"), str(row.get("id"))
