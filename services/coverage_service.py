@@ -10,9 +10,11 @@ import tempfile
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import List
+from typing import List, Tuple
 
 import coverage
+
+from models.schemas import RLTestResult
 
 _PROLOGUE = (
     "import solution as _solution\n"
@@ -90,3 +92,12 @@ class CoverageService:
         total = len(report.covered_lines) + len(report.missed_lines)
         report.cover_rate = round(100 * len(report.covered_lines) / total, 2) if total else 0.0
         return report
+
+
+def run_user_tests(source: str, test_code: str,
+                   service: "CoverageService | None" = None) -> Tuple[RLTestResult, List[str]]:
+    """US3: Kullanıcının kendi test koduyla cover rate hesabı; (sonuç, kalan testler) döner."""
+    report = (service or CoverageService()).measure(source, test_code)
+    result = RLTestResult(test_code, len(report.passed) + len(report.failed), report.cover_rate,
+                          report.covered_lines, report.missed_lines, "Kullanıcı testi")
+    return result, report.failed

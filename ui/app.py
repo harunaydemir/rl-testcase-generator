@@ -9,6 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # proje kökü
 import streamlit as st  # noqa: E402
 
 from core.config_manager import ConfigManager  # noqa: E402
+from core.validation import validate_source  # noqa: E402
+from services.coverage_service import run_user_tests  # noqa: E402
 from services.graph_service import GraphService  # noqa: E402
 from services.interfaces import BatchBackend, MutationBackend, TestGeneratorBackend  # noqa: E402
 from services.metrics_service import MetricsService  # noqa: E402
@@ -68,11 +70,28 @@ def main() -> None:
 
     with tab_rl:
         code = pick_source(config, "Örnek fonksiyon", "rl")
-        if st.button("Test Üret ve Ölç", type="primary"):
-            result = generator.generate(code, algorithm)
-            ui.show_coverage(result)
-            st.subheader("Mutation / Performans")
-            ui.show_mutation(mutation.evaluate(code, result.generated_test_code))
+        source_mode = st.radio("Test kaynağı", ["RL ile üret", "Kendi test kodumu çalıştır"], horizontal=True)
+        if source_mode == "RL ile üret":
+            if st.button("Test Üret ve Ölç", type="primary"):
+                result = generator.generate(code, algorithm)
+                ui.show_coverage(result)
+                st.subheader("Mutation / Performans")
+                ui.show_mutation(mutation.evaluate(code, result.generated_test_code))
+        else:
+            st.caption("Fonksiyonu import etmeden doğrudan adıyla çağırın; kod ve test birlikte çalıştırılır.")
+            own_tests = st.text_area("Test kodu (pytest)", "def test_ornek():\n    assert True\n",
+                                     height=200, key="own_tests")
+            if st.button("Kendi Testimi Çalıştır", type="primary"):
+                error = validate_source(code) or validate_source(own_tests)
+                if error:
+                    ui.show_error(error)
+                else:
+                    result, failed = run_user_tests(code, own_tests)
+                    ui.show_coverage(result)
+                    if failed:
+                        st.warning(f"Başarısız testler: {', '.join(failed)}")
+                    st.subheader("Mutation / Performans")
+                    ui.show_mutation(mutation.evaluate(code, own_tests))
 
     with tab_batch:
         names = st.multiselect("Veri setleri", config.dataset_names, default=config.dataset_names[:1])
