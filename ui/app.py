@@ -56,17 +56,26 @@ def main() -> None:
         mode = st.radio("Görünüm", ["İnteraktif (pyvis)", "Graphviz", "Matplotlib"], horizontal=True)
         if st.button("Graf Oluştur", type="primary"):
             res = GraphService().build_graph(code)
-            ui.show_graph(res.value, mode) if res.ok else ui.show_error(res.error)
+            if res.ok:
+                ui.show_graph(res.value, mode)
+            else:
+                ui.show_error(res.error)
 
     with tab_metrics:
         service = MetricsService()
         code = pick_source(config, "Örnek fonksiyon", "metric")
         res = service.analyze(code)
-        ui.show_metrics(res.value) if res.ok else ui.show_error(res.error)
+        if res.ok:
+            ui.show_metrics(res.value)
+        else:
+            ui.show_error(res.error)
         with st.expander("İki kodu karşılaştır"):
             other = pick_source(config, "Karşılaştırılacak kod (B)", "metric_b")
             cmp_res = service.compare(code, other)
-            ui.show_comparison(cmp_res.value) if cmp_res.ok else ui.show_error(cmp_res.error)
+            if cmp_res.ok:
+                ui.show_comparison(cmp_res.value)
+            else:
+                ui.show_error(cmp_res.error)
 
     with tab_rl:
         code = pick_source(config, "Örnek fonksiyon", "rl")
