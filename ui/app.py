@@ -96,6 +96,9 @@ def main() -> None:
                     ui.show_error(error)
                 else:
                     result, failed = run_user_tests(code, own_tests)
+                    if result.test_count == 0:
+                        st.warning("Hiç test çalıştırılamadı: test fonksiyonu bulunamadı, "
+                                   "kod hata verdi ya da zaman aşımı oldu.")
                     ui.show_coverage(result)
                     if failed:
                         st.warning(f"Başarısız testler: {', '.join(failed)}")

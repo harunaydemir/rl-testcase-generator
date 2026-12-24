@@ -97,7 +97,7 @@ class CoverageService:
 def run_user_tests(source: str, test_code: str,
                    service: "CoverageService | None" = None) -> Tuple[RLTestResult, List[str]]:
     """US3: Kullanıcının kendi test koduyla cover rate hesabı; (sonuç, kalan testler) döner."""
-    report = (service or CoverageService()).measure(source, test_code)
+    report = (service or CoverageService(timeout_s=20.0)).measure(source, test_code)
     result = RLTestResult(test_code, len(report.passed) + len(report.failed), report.cover_rate,
                           report.covered_lines, report.missed_lines, "Kullanıcı testi")
     return result, report.failed

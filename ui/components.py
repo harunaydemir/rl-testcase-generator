@@ -72,5 +72,7 @@ def show_mutation(result: MutationAndPerfResult) -> None:
 
 def show_batch(results: List[BatchDatasetResult]) -> None:
     """US6 veri seti bazlı rapor tablosu."""
-    st.dataframe(pd.DataFrame([r.to_dict() for r in results]),
-                 hide_index=True, width="stretch")
+    table = pd.DataFrame([r.to_dict() for r in results])
+    st.dataframe(table, hide_index=True, width="stretch")
+    st.download_button("Raporu CSV olarak indir", table.to_csv(index=False).encode("utf-8-sig"),
+                       file_name="toplu_test_raporu.csv", mime="text/csv", on_click="ignore")
