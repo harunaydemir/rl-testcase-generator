@@ -174,6 +174,7 @@ docs/        STD, RL sonuçları, sözleşme, ekran görüntüleri
 ## Bilinen sınırlamalar
 
 - TestGenEval ve TestGenEvalLite için 30'ar örneklik alt küme kullanılır; yalnızca tek başına çalışabilen dosyalar seçilmiştir ve setin tamamını temsil etmez (`veri_hazirla.py`).
-- `67_Python_Code_Small_DataSet` verisi projeye dahil edilmemiştir; aynı `data/<ad>.jsonl` biçimiyle eklenebilir.
+- `67_Python_Code_Small_DataSet` verisi projeye dahil edilmemiştir; aynı `data/<ad>.jsonl` biçimiyle eklenebilir. Seçilirse arayüz "örnek bulunamadı" uyarısı gösterir.
+- RL ajanları HumanEval'in çift numaralı görevlerinde eğitilmiştir; bu yüzden HumanEval tamamen bağımsız bir dış test seti değildir. Değerlendirme, eğitimde görülmeyen tek numaralı görevler ile TestGenEval ve TestGenEvalLite alt kümelerinde yapılmıştır.
 - Mutation operatörleri basit AST dönüşümleridir; davranışı değiştirmeyen (eşdeğer) mutantlar skoru düşürebilir.
 - Toplu Test'te örnek başına yaklaşık 5–10 saniye sürer; denemeler için küçük örnek sayısı önerilir.

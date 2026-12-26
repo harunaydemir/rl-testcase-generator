@@ -83,7 +83,8 @@ class MockMutationEvaluator(MutationBackend):
 class MockBatchRunner(BatchBackend):
     """US6 sahte uygulaması."""
 
-    def run(self, dataset_name: str, sample_limit: Optional[int] = None) -> BatchDatasetResult:
+    def run(self, dataset_name: str, sample_limit: Optional[int] = None,
+            algorithm: Optional[str] = None) -> BatchDatasetResult:
         """Veri seti adına göre sabit, makul ortalamalar döndürür."""
         rng = _rng(dataset_name, str(sample_limit))
         return BatchDatasetResult(

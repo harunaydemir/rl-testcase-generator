@@ -49,8 +49,9 @@ class BatchRunner(BatchBackend):
                 samples.append(CodeSample(row["task_id"], row["entry_point"], code))
         return samples
 
-    def run(self, dataset_name: str, sample_limit: Optional[int] = None) -> BatchDatasetResult:
-        """Örnekleri sırayla çalıştırır ve ortalamaları döndürür.
+    def run(self, dataset_name: str, sample_limit: Optional[int] = None,
+            algorithm: Optional[str] = None) -> BatchDatasetResult:
+        """Örnekleri sırayla çalıştırır ve ortalamaları döndürür (algoritma verilmezse self.algorithm).
 
         Hata veren örnek toplu çalışmayı durdurmaz; ortalamalara 0 olarak girer.
         """
@@ -58,7 +59,7 @@ class BatchRunner(BatchBackend):
         rows = []
         for sample in samples:
             try:
-                test = self.generator.generate(sample.code, self.algorithm)
+                test = self.generator.generate(sample.code, algorithm or self.algorithm)
                 result = self.evaluator.evaluate(sample.code, test.generated_test_code)
                 rows.append((test.cover_rate, result.mutation_score,
                              result.execution_time_ms, result.compilation_rate))

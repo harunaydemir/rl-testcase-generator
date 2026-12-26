@@ -33,7 +33,7 @@ def pick_source(config: ConfigManager, label: str, key: str) -> str:
     options = [s.task_id for s in samples] + ["Özel kod"]
     choice = st.selectbox(label, options, key=f"sel_{key}")
     sample = config.get_sample(choice)
-    return st.text_area("Python kodu", sample.code if sample else "", height=260, key=f"code_{key}")
+    return st.text_area("Python kodu", sample.code if sample else "", height=260, key=f"code_{key}_{choice}")
 
 
 def main() -> None:
@@ -82,10 +82,18 @@ def main() -> None:
         source_mode = st.radio("Test kaynağı", ["RL ile üret", "Kendi test kodumu çalıştır"], horizontal=True)
         if source_mode == "RL ile üret":
             if st.button("Test Üret ve Ölç", type="primary"):
-                result = generator.generate(code, algorithm)
-                ui.show_coverage(result)
-                st.subheader("Mutation / Performans")
-                ui.show_mutation(mutation.evaluate(code, result.generated_test_code))
+                error = validate_source(code)
+                if error:
+                    ui.show_error(error)
+                else:
+                    result = generator.generate(code, algorithm)
+                    if result.test_count == 0:
+                        st.warning("Bu kod için test üretilemedi: kodda test edilebilir (modül düzeyinde) "
+                                   "bir fonksiyon bulunamadı.")
+                    ui.show_coverage(result)
+                    if result.test_count:
+                        st.subheader("Mutation / Performans")
+                        ui.show_mutation(mutation.evaluate(code, result.generated_test_code))
         else:
             st.caption("Fonksiyonu import etmeden doğrudan adıyla çağırın; kod ve test birlikte çalıştırılır.")
             own_tests = st.text_area("Test kodu (pytest)", "def test_ornek():\n    assert True\n",
@@ -109,7 +117,7 @@ def main() -> None:
         names = st.multiselect("Veri setleri", config.dataset_names, default=config.dataset_names[:1])
         limit = st.number_input("Örnek sayısı (alt küme)", 1, 5000, 50)
         if st.button("Toplu Çalıştır", type="primary") and names:
-            ui.show_batch([batch.run(n, int(limit)) for n in names])
+            ui.show_batch([batch.run(n, int(limit), algorithm) for n in names])
 
 
 if __name__ == "__main__":

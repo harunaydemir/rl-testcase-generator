@@ -33,5 +33,6 @@ class BatchBackend(ABC):
     """US6 – Veri seti bazlı toplu çalıştırma."""
 
     @abstractmethod
-    def run(self, dataset_name: str, sample_limit: Optional[int] = None) -> BatchDatasetResult:
-        """Veri setinin (alt kümesinin) ortalama sonuçlarını döndürür."""
+    def run(self, dataset_name: str, sample_limit: Optional[int] = None,
+            algorithm: Optional[str] = None) -> BatchDatasetResult:
+        """Veri setinin (alt kümesinin) ortalama sonuçlarını döndürür; algoritma verilmezse varsayılan kullanılır."""

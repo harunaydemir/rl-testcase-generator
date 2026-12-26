@@ -74,5 +74,8 @@ def show_batch(results: List[BatchDatasetResult]) -> None:
     """US6 veri seti bazlı rapor tablosu."""
     table = pd.DataFrame([r.to_dict() for r in results])
     st.dataframe(table, hide_index=True, width="stretch")
+    empty = [r.dataset_name for r in results if r.sample_count == 0]
+    if empty:
+        st.warning("Şu veri setleri için örnek bulunamadı (data/<ad>.jsonl yok): " + ", ".join(empty))
     st.download_button("Raporu CSV olarak indir", table.to_csv(index=False).encode("utf-8-sig"),
                        file_name="toplu_test_raporu.csv", mime="text/csv", on_click="ignore")
