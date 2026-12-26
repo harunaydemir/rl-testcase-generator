@@ -80,12 +80,74 @@ White box testleri:
 
 ## Ekran görüntüleri
 
-| | |
-|---|---|
-| ![Graf](docs/ekran_goruntuleri/01_graf_us1.jpg) | ![Metrikler](docs/ekran_goruntuleri/02_metrik_karsilastirma_us2.jpg) |
-| ![RL ile test üretimi](docs/ekran_goruntuleri/03_rl_dqn_cover_rate_us3_us4_us5.jpg) | ![Kendi test kodu](docs/ekran_goruntuleri/04_kendi_test_kodu_us3.jpg) |
-| ![Toplu test](docs/ekran_goruntuleri/05_toplu_test_us6.jpg) | ![Kapsama](docs/ekran_goruntuleri/08_kapsama_tablosu.jpg) |
-| ![SonarCloud](docs/ekran_goruntuleri/09_sonarcloud_overall.jpg) | ![Task board](docs/ekran_goruntuleri/11_task_board.jpg) |
+### Arayüz
+
+#### US1 – Kod grafı
+Fonksiyonlar, döngüler, koşullar, çağrılar ve dönüş noktaları düğüm olarak gösterilir. Aynı graf Graphviz ve Matplotlib görünümleriyle de çizilebilir.
+
+<p align="center"><img src="docs/ekran_goruntuleri/01_graf_us1.jpg" alt="US1 kod grafı" width="880"></p>
+
+#### US2 – Kod metrikleri ve karşılaştırma
+14 metrik (LOC, Halstead, karmaşıklık vb.) Türkçe ve İngilizce adlarıyla listelenir; iki kod yan yana karşılaştırılır.
+
+<p align="center"><img src="docs/ekran_goruntuleri/02_metrik_karsilastirma_us2.jpg" alt="US2 metrik karşılaştırma" width="880"></p>
+
+#### US3 · US4 · US5 – RL ile test üretimi
+DQN ajanı 3 test üretti: cover rate %100, mutation score %66,67 (6 mutantın 4'ü yakalandı), derlenme oranı %100.
+
+<p align="center"><img src="docs/ekran_goruntuleri/03_rl_dqn_cover_rate_us3_us4_us5.jpg" alt="RL ile test üretimi" width="880"></p>
+
+#### US3 – Kendi test kodunu çalıştırma
+Kullanıcının yazdığı test, kodla birlikte çalıştırılır: cover rate %100, 2 test, mutation score %83,33.
+
+<p align="center"><img src="docs/ekran_goruntuleri/04_kendi_test_kodu_us3.jpg" alt="Kendi test kodu" width="880"></p>
+
+#### US6 – Toplu test ve CSV rapor
+HumanEval'den 5 örnek çalıştırıldı; veri seti bazlı sonuç tablosu CSV olarak indirilebilir.
+
+<p align="center"><img src="docs/ekran_goruntuleri/05_toplu_test_us6.jpg" alt="Toplu test" width="880"></p>
+
+---
+
+### Test ve kalite
+
+#### Kapsama
+`core`, `models` ve `services` için satır kapsaması %97, dal kapsaması %91 (55 test).
+
+<p align="center"><img src="docs/ekran_goruntuleri/08_kapsama_tablosu.jpg" alt="Kapsama tablosu" width="880"></p>
+
+#### SonarCloud
+Quality Gate: **Passed**. Security, Reliability ve Maintainability notları A, tekrar eden kod %0.
+
+<p align="center"><img src="docs/ekran_goruntuleri/09_sonarcloud_overall.jpg" alt="SonarCloud özet" width="880"></p>
+
+<details>
+<summary><b>Tüm testlerin çıktısı (pytest -v, 55 passed)</b></summary>
+<br>
+
+<p align="center"><img src="docs/ekran_goruntuleri/06_pytest_v_bolum1.jpg" alt="pytest -v bölüm 1" width="880"></p>
+
+<p align="center"><img src="docs/ekran_goruntuleri/07_pytest_v_bolum2.jpg" alt="pytest -v bölüm 2" width="880"></p>
+
+</details>
+
+<details>
+<summary><b>SonarCloud Issues sayfası</b></summary>
+<br>
+
+<p align="center"><img src="docs/ekran_goruntuleri/10_sonarcloud_issues.jpg" alt="SonarCloud issues" width="880"></p>
+
+</details>
+
+---
+
+### Proje yönetimi
+
+#### Task board
+17 görevin tamamı tamamlandı.
+
+<p align="center"><img src="docs/ekran_goruntuleri/11_task_board.jpg" alt="Task board" width="880"></p>
+
 
 ## Proje yapısı
 
