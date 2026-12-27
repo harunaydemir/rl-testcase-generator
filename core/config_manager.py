@@ -88,8 +88,8 @@ _DATASETS: Tuple[DatasetInfo, ...] = (
                 "RL mekanizmasını ve ödül fonksiyonunu geliştirmek için."),
     DatasetInfo("TestGenEval", "Ana deneyler",
                 "Coverage, mutation score ve süre ölçümü (çok büyük; alt küme önerilir)."),
-    DatasetInfo("HumanEval", "Bağımsız dış test",
-                "Genellenebilirlik değerlendirmesi."),
+    DatasetInfo("HumanEval", "Eğitim (çift no.) / değerlendirme (tek no.)",
+                "Çift numaralı görevler ajan eğitiminde, tek numaralılar eğitimde görülmeden değerlendirmede kullanılır."),
     DatasetInfo("67_Python_Code_Small_DataSet", "Bağımsız dış test",
                 "Farklı problem kümesinde genellenebilirlik."),
 )

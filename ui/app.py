@@ -27,13 +27,29 @@ def build_backends() -> tuple[TestGeneratorBackend, MutationBackend, BatchBacken
     return generator, MutationEvaluator(), BatchRunner(generator)
 
 
+def read_upload(uploaded) -> str | None:
+    """Yüklenen .py dosyasının metnini döndürür; dosya yoksa ya da UTF-8 değilse None."""
+    if uploaded is None:
+        return None
+    try:
+        return uploaded.getvalue().decode("utf-8-sig")
+    except UnicodeDecodeError:
+        st.error(f"{uploaded.name} UTF-8 biçiminde okunamadı.")
+        return None
+
+
 def pick_source(config: ConfigManager, label: str, key: str) -> str:
-    """Örnek seçimi veya serbest kod girişi sunar ve kaynak kodu döndürür."""
+    """Örnek seçimi, kod yapıştırma veya .py dosyası yükleme sunar ve kaynak kodu döndürür."""
     samples = config.list_samples()
     options = [s.task_id for s in samples] + ["Özel kod"]
     choice = st.selectbox(label, options, key=f"sel_{key}")
     sample = config.get_sample(choice)
-    return st.text_area("Python kodu", sample.code if sample else "", height=260, key=f"code_{key}_{choice}")
+    typed = st.text_area("Python kodu", sample.code if sample else "", height=260, key=f"code_{key}_{choice}")
+    uploaded = read_upload(st.file_uploader("veya bir .py dosyası yükleyin", type="py", key=f"up_{key}"))
+    if uploaded is not None:
+        st.caption("Yüklenen dosya kullanılıyor; yapıştırılan kod yok sayılır.")
+        return uploaded
+    return typed
 
 
 def main() -> None:
@@ -88,8 +104,8 @@ def main() -> None:
                 else:
                     result = generator.generate(code, algorithm)
                     if result.test_count == 0:
-                        st.warning("Bu kod için test üretilemedi: kodda test edilebilir (modül düzeyinde) "
-                                   "bir fonksiyon bulunamadı.")
+                        st.warning("Bu kod için test üretilemedi: modül düzeyinde test edilebilir bir "
+                                   "fonksiyon bulunamadı, kod çalışırken hata verdi ya da zaman aşımına uğradı.")
                     ui.show_coverage(result)
                     if result.test_count:
                         st.subheader("Mutation / Performans")
@@ -98,6 +114,11 @@ def main() -> None:
             st.caption("Fonksiyonu import etmeden doğrudan adıyla çağırın; kod ve test birlikte çalıştırılır.")
             own_tests = st.text_area("Test kodu (pytest)", "def test_ornek():\n    assert True\n",
                                      height=200, key="own_tests")
+            uploaded_tests = read_upload(st.file_uploader("veya bir test .py dosyası yükleyin", type="py",
+                                                          key="up_tests"))
+            if uploaded_tests is not None:
+                st.caption("Yüklenen test dosyası kullanılıyor; yapıştırılan test kodu yok sayılır.")
+                own_tests = uploaded_tests
             if st.button("Kendi Testimi Çalıştır", type="primary"):
                 error = validate_source(code) or validate_source(own_tests)
                 if error:

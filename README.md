@@ -16,7 +16,7 @@ Yazılım Sınama (YZM 320) dersi Proje I çalışması. Uygulama, Python kodlar
 |---|---|---|
 | US1 | Python kodunu graf olarak gösterme (pyvis, Graphviz, Matplotlib) | Tamamlandı |
 | US2 | Radon ile 14 kod metriği, iki kodu karşılaştırma | Tamamlandı |
-| US3 | RL (Random, Bandit, DQN, PPO) ile test üretimi ve cover rate; ayrıca kullanıcının kendi test kodunu çalıştırma | Tamamlandı |
+| US3 | RL (Random, Bandit, DQN, PPO) ile test üretimi ve cover rate; ayrıca kullanıcının kendi kod ve test dosyasını (yapıştırma veya `.py` yükleme) çalıştırma | Tamamlandı |
 | US4 | Cover rate ve test sayısı gösterimi | Tamamlandı |
 | US5 | Mutation score, çalışma süresi, compilation rate | Tamamlandı |
 | US6 | Veri setlerinin toplu çalıştırılması, veri seti bazlı rapor (CSV indirilebilir) | Tamamlandı |
@@ -53,11 +53,11 @@ Tarayıcıda `http://localhost:8501` açılır. Dört sekme vardır:
 3. **Cover Rate & Test (US3-5):** "RL ile üret" veya "Kendi test kodumu çalıştır" seçeneği; cover rate, test sayısı, mutation score, çalışma süresi, compilation rate
 4. **Toplu Test (US6):** Veri seti bazlı toplu sonuç tablosu ve CSV raporu
 
-Kendi test kodunu yazarken fonksiyonu import etmeden doğrudan adıyla çağırın (örnek: `assert has_close_elements([1.0, 2.0], 0.5) is False`).
+Kod ve test kodu yapıştırılabilir ya da `.py` dosyası olarak yüklenebilir. Kendi test kodunu yazarken fonksiyonu import etmeden doğrudan adıyla çağırın (örnek: `assert has_close_elements([1.0, 2.0], 0.5) is False`).
 
 ## RL sonuçları
 
-Random, Bandit, DQN ve PPO ajanları coverage artışını ödül olarak kullanır, LLM kullanılmaz. Deney tabloları (10 seed ortalaması, %95 güven aralığı, mutation score) [docs/rl_sonuclar.md](docs/rl_sonuclar.md) dosyasındadır. Özet: HumanEval'de DQN ve PPO, küçük bütçelerde (5–10 çağrı) rastgele ajana göre yaklaşık 1–1,5 puan daha yüksek cover rate verir, bütçe 20'de fark azalır; TestGenEval ve TestGenEvalLite alt kümelerinde fark güven aralığı içinde kalır.
+Random, Bandit, DQN ve PPO ajanları coverage artışını ödül olarak kullanır, LLM kullanılmaz. Deney tabloları (10 seed ortalaması, %95 güven aralığı, mutation score) [docs/rl_sonuclar.md](docs/rl_sonuclar.md) dosyasındadır. Eğitimde hiç görülmeyen 67 kodluk bağımsız veri setinde dört ajan da yaklaşık %96 cover rate'e ulaşır (Random %96,74, Bandit %96,00, DQN %95,54, PPO %96,23); RL bu sette rastgele ajandan ayrışmaz. Özet: HumanEval'de DQN ve PPO, küçük bütçelerde (5–10 çağrı) rastgele ajana göre yaklaşık 1–1,5 puan daha yüksek cover rate verir, bütçe 20'de fark azalır; TestGenEval ve TestGenEvalLite alt kümelerinde fark güven aralığı içinde kalır.
 
 ## Testler ve kalite
 
@@ -159,7 +159,7 @@ services/    GraphService, MetricsService, CoverageService, RLTestGenerator,
 rl/          Gymnasium ortamı, ajanlar (Random, Bandit, DQN, PPO), eğitim ve deney betikleri
 ui/          Streamlit uygulaması ve bileşenleri
 tests/       pytest birim ve beyaz kutu testleri
-data/        HumanEval, TestGenEval, TestGenEvalLite alt kümeleri (jsonl)
+data/        HumanEval, TestGenEval, TestGenEvalLite alt kümeleri ve 67 kodluk veri seti (jsonl)
 docs/        STD, RL sonuçları, sözleşme, ekran görüntüleri
 ```
 
@@ -174,7 +174,7 @@ docs/        STD, RL sonuçları, sözleşme, ekran görüntüleri
 ## Bilinen sınırlamalar
 
 - TestGenEval ve TestGenEvalLite için 30'ar örneklik alt küme kullanılır; yalnızca tek başına çalışabilen dosyalar seçilmiştir ve setin tamamını temsil etmez (`veri_hazirla.py`).
-- `67_Python_Code_Small_DataSet` verisi projeye dahil edilmemiştir; aynı `data/<ad>.jsonl` biçimiyle eklenebilir. Seçilirse arayüz "örnek bulunamadı" uyarısı gösterir.
+- `67_Python_Code_Small_DataSet` (67 örnek) bağımsız dış test olarak projeye dahildir; `67Python/49` örneği kaynak veride sözdizimi hatası içerir ve toplu testte ortalamaya %0 cover olarak girer.
 - RL ajanları HumanEval'in çift numaralı görevlerinde eğitilmiştir; bu yüzden HumanEval tamamen bağımsız bir dış test seti değildir. Değerlendirme, eğitimde görülmeyen tek numaralı görevler ile TestGenEval ve TestGenEvalLite alt kümelerinde yapılmıştır.
 - Mutation operatörleri basit AST dönüşümleridir; davranışı değiştirmeyen (eşdeğer) mutantlar skoru düşürebilir.
 - Toplu Test'te örnek başına yaklaşık 5–10 saniye sürer; denemeler için küçük örnek sayısı önerilir.

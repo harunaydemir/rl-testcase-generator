@@ -49,3 +49,17 @@
 | HumanEval (test yarısı) | Bandit | 96.53 | 58.08 | 4.0 |
 | HumanEval (test yarısı) | DQN | 95.63 | 56.61 | 3.5 |
 | HumanEval (test yarısı) | PPO | 96.34 | 59.41 | 3.6 |
+
+## 67 kodluk bağımsız veri seti (Toplu Test, tek çalıştırma)
+
+Ajanlar bu veri setini eğitimde hiç görmemiştir. 67 örnek, `data/67_Python_Code_Small_DataSet.jsonl`; sonuçlar uygulamadaki Toplu Test ile aynı boru hattından (gerçek RL üreticisi) alınmıştır.
+
+| Algoritma | Cover rate (%) | Mutation score (%) | Ort. süre (ms) | Derlenme (%) |
+|---|---|---|---|---|
+| Random | 96,74 | 26,91 | 0,29 | 98,51 |
+| Bandit | 96,00 | 26,32 | 0,29 | 98,51 |
+| DQN | 95,54 | 24,90 | 1,19 | 98,51 |
+| PPO | 96,23 | 27,22 | 0,27 | 98,51 |
+
+Not: `67Python/49` örneği kaynak veride sözdizimi hatası içerir (`try` bloğunun gövdesi yok); bu örnek ortalamalara %0 cover ve %0 derlenme olarak girer ve derlenme oranını %98,51'e (66/67) düşürür. Dört ajan arasındaki fark yaklaşık bir puandır; bu küçük fonksiyonlarda rastgele girdiler bile kodun yaklaşık %96'sını kapsadığı için RL ajanları rastgele ajandan ayrışmaz.
+
