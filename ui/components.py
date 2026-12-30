@@ -13,6 +13,54 @@ from services.graph_service import GraphService
 from services.metrics_service import MetricsService
 
 
+_CSS = """
+<style>
+.block-container {padding-top: 2rem; max-width: 1200px;}
+.hero {background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: #fff;
+       padding: 1.6rem 2rem; border-radius: 16px; margin-bottom: 1.2rem;}
+.hero h1 {color: #fff; font-size: 1.9rem; margin: 0 0 .3rem 0; padding: 0;}
+.hero p {color: #e0e7ff; margin: 0 0 .9rem 0; font-size: 1rem;}
+.step {display: inline-block; background: rgba(255,255,255,.16); color: #fff;
+       border: 1px solid rgba(255,255,255,.3); border-radius: 999px;
+       padding: .25rem .8rem; margin: .15rem .2rem .15rem 0; font-size: .85rem;}
+.arrow {color: #c7d2fe; margin-right: .2rem;}
+div[data-testid="stMetric"] {background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+       padding: .8rem 1rem; box-shadow: 0 1px 2px rgba(15,23,42,.05);}
+button[data-baseweb="tab"] p {font-size: 1rem; font-weight: 600;}
+section[data-testid="stSidebar"] {border-right: 1px solid #e2e8f0;}
+.stTextArea textarea {font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9rem;}
+</style>
+"""
+
+_STEPS = ("Kod", "Graf (US1)", "Metrikler (US2)", "RL ile test (US3)",
+          "Cover rate (US4)", "Mutation (US5)", "Toplu test (US6)")
+
+
+def apply_style() -> None:
+    """Sayfa stilini uygular."""
+    st.markdown(_CSS, unsafe_allow_html=True)
+
+
+def show_header() -> None:
+    """Başlık kartı ve iş akışı adımları."""
+    steps = '<span class="arrow">→</span>'.join(f'<span class="step">{s}</span>' for s in _STEPS)
+    st.markdown(
+        '<div class="hero"><h1>🧪 Reinforcement Learning ile Otomatik Test Üretimi</h1>'
+        "<p>Python kodunu analiz eder, RL ajanıyla test üretir ve testlerin kodu ne kadar "
+        "kapsadığını ölçer. LLM kullanılmaz; ödül, cover rate'teki artıştır.</p>"
+        f"{steps}</div>",
+        unsafe_allow_html=True,
+    )
+
+
+def _rate_label(rate: float) -> str:
+    if rate >= 90:
+        return "🟢 Çok iyi"
+    if rate >= 70:
+        return "🟡 Orta"
+    return "🔴 Düşük"
+
+
 def show_error(error: AnalysisError) -> None:
     """Servis hatasını kullanıcı dostu biçimde gösterir."""
     where = f" (satır {error.lineno})" if error.lineno else ""
@@ -53,7 +101,9 @@ def show_coverage(result: RLTestResult) -> None:
     c1.metric("Cover Rate", f"%{result.cover_rate:.2f}")
     c2.metric("Test Sayısı", result.test_count)
     c3.metric("Algoritma", result.algorithm_used)
-    st.progress(min(1.0, result.cover_rate / 100))
+    st.progress(min(1.0, result.cover_rate / 100),
+                text=f"{_rate_label(result.cover_rate)} · Kapsanan satır: {len(result.covered_lines)} / "
+                     f"{len(result.covered_lines) + len(result.missed_lines)}")
     st.caption(f"✅ Kapsanan satırlar: {result.covered_lines or '-'}")
     st.caption(f"❌ Kaçırılan satırlar: {result.missed_lines or '-'}")
     with st.expander("Üretilen test kodu"):

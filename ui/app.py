@@ -20,6 +20,31 @@ from services.rl_service import RLTestGenerator  # noqa: E402
 from ui import components as ui  # noqa: E402
 
 
+ALGORITHM_TYPES = {
+    "Random": "Baseline",
+    "Bandit": "Bandit (UCB1)",
+    "DQN": "Değer tabanlı",
+    "PPO": "Aktör-Kritik",
+}
+
+ALGORITHM_INFO = {
+    "Random": "**Rastgele baseline.** Her adımda 10 girdi stratejisinden birini rastgele seçer, "
+              "hiçbir şey öğrenmez. Diğer ajanların gerçekten işe yarayıp yaramadığını görmek "
+              "için alt sınırdır.",
+    "Bandit": "**Multi-Armed Bandit (UCB1).** Her stratejiyi bir kol gibi düşünür ve ortamın "
+              "durumuna bakmaz. Hangi stratejinin coverage artırdığını o kod üzerinde deneyerek "
+              "öğrenir; az denenen stratejilere de şans verir (keşif-sömürü dengesi). Önceden "
+              "eğitim gerekmez.",
+    "DQN": "**Deep Q-Network (değer tabanlı).** Sinir ağı, o anki durumda her stratejinin "
+           "getireceği coverage artışını (Q değeri) tahmin eder ve yüksek olanı seçer. "
+           "HumanEval'in eğitim yarısında önceden eğitildi (Stable-Baselines3).",
+    "PPO": "**Proximal Policy Optimization (aktör-kritik).** Aktör ağ, hangi stratejinin "
+           "seçileceğinin olasılığını verir; kritik ağ, durumun ne kadar iyi olduğunu tahmin "
+           "eder. Politika küçük, kırpılmış adımlarla güncellenir, böylece eğitim kararlı kalır. "
+           "HumanEval'in eğitim yarısında önceden eğitildi (Stable-Baselines3).",
+}
+
+
 @st.cache_resource
 def build_backends() -> tuple[TestGeneratorBackend, MutationBackend, BatchBackend]:
     """Arka uçları tek yerden üretir: US3 (RL), US5 (mutation) ve US6 (toplu çalıştırma)."""
@@ -55,13 +80,22 @@ def pick_source(config: ConfigManager, label: str, key: str) -> str:
 def main() -> None:
     """Sayfa düzenini kurar ve sekmeleri çizer."""
     st.set_page_config(page_title="RL ile Otomatik Test Üretimi", page_icon="🧪", layout="wide")
-    st.title("🧪 Reinforcement Learning ile Otomatik TestCase Hazırlama")
+    ui.apply_style()
+    ui.show_header()
     config = ConfigManager.get_instance()
     generator, mutation, batch = build_backends()
 
     with st.sidebar:
-        st.header("Ayarlar")
-        algorithm = st.selectbox("RL algoritması", config.algorithms, index=3)
+        st.header("⚙️ Ayarlar")
+        algorithm = st.selectbox("RL algoritması", config.algorithms, index=3,
+                                 format_func=lambda name: f"{name} · {ALGORITHM_TYPES[name]}")
+        st.info(ALGORITHM_INFO[algorithm])
+        st.divider()
+        st.markdown("**Nasıl çalışır?**\n\n"
+                    "1. Ajan, 10 girdi stratejisinden birini seçer.\n"
+                    "2. Seçilen stratejiyle bir test girdisi üretilir ve kod çalıştırılır.\n"
+                    "3. Cover rate ne kadar arttıysa ajan o kadar ödül alır.\n"
+                    "4. Üretilen testler pytest-cov ile ölçülür.")
         st.caption("US3 (RL), US5 (mutation) ve US6 (toplu test) gerçek modüllerle çalışır.")
 
     tab_graph, tab_metrics, tab_rl, tab_batch = st.tabs(
