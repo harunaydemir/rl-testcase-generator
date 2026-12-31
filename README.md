@@ -2,9 +2,6 @@
 
 Yazılım Sınama (YZM 320) dersi Proje I çalışması. LLM kullanmadan Pekiştirmeli Öğrenme (Bandit, DQN, PPO) ile otomatik pytest testi üreten, kod grafı ve metrik analizi yapan, cover rate ve mutation score ölçen ve veri setleri üzerinde toplu deney yapabilen bir Streamlit uygulaması.
 
-**Ekip:** Harun Aydemir, Çağan Enes Şimşek, Çınar Can Mızrak
-**Görev takibi:** GitHub Projects task board
-
 ## Mimari ve Teknoloji Yığını
 
 Uygulama katmanlı mimari ve Singleton tasarım kalıbı (`ConfigManager`) ile geliştirildi. Test üretimi, mutation testi ve toplu çalıştırma soyut arayüzler üzerinden bağlanır.
